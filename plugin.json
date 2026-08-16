@@ -1,0 +1,10 @@
+{
+  "name": "clipboard",
+  "permissions": {
+    "android": [],
+    "ios": {}
+  },
+  "methods": ["write", "read", "clear"],
+  "hooks": [],
+  "events": []
+}
