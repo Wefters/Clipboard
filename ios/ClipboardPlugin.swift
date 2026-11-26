@@ -1,7 +1,9 @@
 import UIKit
 
+/// Reads and writes the system pasteboard.
 final class ClipboardPlugin: WefterPlugin {
 
+    /// Copies `string` or `url` to the pasteboard.
     // @WefterMethod
     func write(payload: [String: Any], callback: @escaping (Result<Any, Error>) -> Void) throws {
         let string = payload["string"] as? String
@@ -22,6 +24,7 @@ final class ClipboardPlugin: WefterPlugin {
         }
     }
 
+    /// Reads the pasteboard, preferring a URL over plain text. May show the system paste prompt.
     // @WefterMethod
     func read(payload: [String: Any], callback: @escaping (Result<Any, Error>) -> Void) throws {
         if UIPasteboard.general.hasURLs, let url = UIPasteboard.general.url {
@@ -51,6 +54,7 @@ final class ClipboardPlugin: WefterPlugin {
         }
     }
 
+    /// Empties the pasteboard.
     // @WefterMethod
     func clear(payload: [String: Any], callback: @escaping (Result<Any, Error>) -> Void) throws {
         UIPasteboard.general.items = []

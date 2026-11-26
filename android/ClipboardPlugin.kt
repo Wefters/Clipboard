@@ -6,6 +6,7 @@ import android.content.Context
 import android.os.Build
 import org.json.JSONObject
 
+/** Reads and writes the system clipboard. */
 class ClipboardPlugin(context: Context, dispatcher: BridgeDispatcher) :
         WefterPlugin(context, dispatcher) {
 
@@ -13,6 +14,7 @@ class ClipboardPlugin(context: Context, dispatcher: BridgeDispatcher) :
         context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
     }
 
+    /** Copies `string` or `url` to the clipboard as plain text, labelled with `label`. */
     @WefterMethod
     fun write(payload: JSONObject, callback: (Result<Any>) -> Unit) {
         val label = payload.optString("label", "text").ifBlank { "text" }
@@ -41,6 +43,7 @@ class ClipboardPlugin(context: Context, dispatcher: BridgeDispatcher) :
         }
     }
 
+    /** Reads the clipboard's first item and reports whether it is a URL or plain text. */
     @WefterMethod
     fun read(payload: JSONObject, callback: (Result<Any>) -> Unit) {
         try {
@@ -80,6 +83,7 @@ class ClipboardPlugin(context: Context, dispatcher: BridgeDispatcher) :
         }
     }
 
+    /** Empties the clipboard. */
     @WefterMethod
     fun clear(payload: JSONObject, callback: (Result<Any>) -> Unit) {
         try {
