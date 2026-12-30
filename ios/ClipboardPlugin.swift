@@ -25,32 +25,37 @@ final class ClipboardPlugin: WefterPlugin {
     }
 
     /// Reads the pasteboard, preferring a URL over plain text. May show the system paste prompt.
+    ///
+    /// Runs in the background: while that prompt is open the pasteboard blocks the thread that reads it, which on
+    /// the main thread would freeze the app until the user answers.
     // @WefterMethod
     func read(payload: [String: Any], callback: @escaping (Result<Any, Error>) -> Void) throws {
-        if UIPasteboard.general.hasURLs, let url = UIPasteboard.general.url {
-            let urlString = url.absoluteString
-            resolve(callback, data: [
-                "value": urlString,
-                "type": "url",
-                "url": urlString
-            ])
-        } else if UIPasteboard.general.hasStrings, let string = UIPasteboard.general.string {
-            let isUrl = string.hasPrefix("http://") || string.hasPrefix("https://")
-            var data: [String: Any] = [
-                "value": string,
-                "type": isUrl ? "url" : (string.isEmpty ? "empty" : "string")
-            ]
-            if isUrl {
-                data["url"] = string
-            } else if !string.isEmpty {
-                data["string"] = string
+        DispatchQueue.global(qos: .userInitiated).async {
+            if UIPasteboard.general.hasURLs, let url = UIPasteboard.general.url {
+                let urlString = url.absoluteString
+                self.resolve(callback, data: [
+                    "value": urlString,
+                    "type": "url",
+                    "url": urlString
+                ])
+            } else if UIPasteboard.general.hasStrings, let string = UIPasteboard.general.string {
+                let isUrl = string.hasPrefix("http://") || string.hasPrefix("https://")
+                var data: [String: Any] = [
+                    "value": string,
+                    "type": isUrl ? "url" : (string.isEmpty ? "empty" : "string")
+                ]
+                if isUrl {
+                    data["url"] = string
+                } else if !string.isEmpty {
+                    data["string"] = string
+                }
+                self.resolve(callback, data: data)
+            } else {
+                self.resolve(callback, data: [
+                    "value": "",
+                    "type": "empty"
+                ])
             }
-            resolve(callback, data: data)
-        } else {
-            resolve(callback, data: [
-                "value": "",
-                "type": "empty"
-            ])
         }
     }
 
